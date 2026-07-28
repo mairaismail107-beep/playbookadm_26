@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playbook Interaktif: Pemasaran Media Baharu (UJP 10032)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@300;400;600;750;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-blueprint: #0b132b;
+            --grid-line: rgba(255, 255, 255, 0.05);
+            --text-main: #f4f6f8;
+            --accent-yellow: #ffc107;
+            --accent-orange: #ff851b;
+            --card-bg: rgba(20, 30, 55, 0.85);
+            --border-color: #1c2541;
+            
+            /* Neumorphism Colors (Dark Mode Default) */
+            --neu-bg: #0b132b;
+            --neu-shadow-dark: #050a18;
+            --neu-shadow-light: #152244;
+        }
+
+        .light-mode {
+            --bg-blueprint: #f8fafc;
+            --grid-line: rgba(15, 23, 42, 0.08);
+            --text-main: #0f172a;
+            --accent-yellow: #d97706;
+            --accent-orange: #ea580c;
+            --card-bg: #ffffff;
+            --border-color: #cbd5e1;
+
+            /* Neumorphism Colors (Light Mode) */
+            --neu-bg: #f8fafc;
+            --neu-shadow-dark: #cbd5e1;
+            --neu-shadow-light: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-blueprint);
+            color: var(--text-main);
+            transition: background-color 0.5s ease, color 0.5s ease;
+            scroll-behavior: smooth;
+            background-image: 
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 30px 30px;
+            font-size: 17px;
+        }
+
+        h1, h2, h3, h4, .display-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .text-accent { color: var(--accent-yellow); }
+        .text-accent-orange { color: var(--accent-orange); }
+        .bg-accent { background-color: var(--accent-yellow); color: #000; }
+        .border-accent { border-color: var(--accent-yellow); }
+
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+            background-color: rgba(11, 19, 43, 0.9);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .light-mode .sticky-nav {
+            background-color: rgba(248, 250, 252, 0.9);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 5px;
+            position: fixed;
+            top: 0;
+            z-index: 150;
+        }
+        .progress-bar {
+            height: 5px;
+            background: var(--accent-yellow);
+            width: 0%;
+        }
+
+        .blueprint-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .blueprint-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-yellow);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .check-item { cursor: pointer; transition: all 0.2s; }
+        .check-item.done { text-decoration: line-through; opacity: 0.5; }
+
+        /* Loader Animation */
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: var(--accent-yellow);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* AI Output Styling */
+        #aiOutputContent h3 { color: var(--accent-orange); font-weight: bold; margin-top: 1.5rem; margin-bottom: 0.5rem; font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; }
+        #aiOutputContent ul { list-style-type: none; padding-left: 0; margin-bottom: 1.5rem; }
+        #aiOutputContent li { margin-bottom: 0.5rem; padding-left: 1.5rem; position: relative; opacity: 0.9; line-height: 1.5; }
+        #aiOutputContent li::before { content: '→'; position: absolute; left: 0; color: var(--accent-orange); font-weight: bold; }
+        #aiOutputContent p { margin-bottom: 1rem; opacity: 0.8; line-height: 1.6; }
+        #aiOutputContent strong { font-weight: 600; }
+
+        /* Flip Card Styles */
+        .flip-card {
+            background-color: transparent;
+            perspective: 1000px;
+            height: 320px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card:hover .flip-card-inner,
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .flip-card-front {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .flip-card-back {
+            background: rgba(11, 19, 43, 0.98);
+            border: 2px solid var(--accent-yellow);
+            transform: rotateY(180deg);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        .light-mode .flip-card-back {
+            background: #ffffff;
+            border: 2px solid var(--accent-yellow);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Draggable Elements & Bubbles */
+        .draggable-bubble {
+            background: linear-gradient(135deg, var(--accent-yellow), var(--accent-orange));
+            color: #000;
+            padding: 1.25rem 1.75rem;
+            border-radius: 1rem;
+            font-weight: 600;
+            font-size: 1rem;
+            line-height: 1.5;
+            box-shadow: 0 10px 25px rgba(255, 165, 0, 0.35);
+            border: 2px dashed #fff;
+            cursor: grab;
+            position: absolute;
+            user-select: none;
+        }
+        .draggable-bubble:active {
+            cursor: grabbing;
+        }
+        .light-mode .draggable-bubble {
+            color: #fff;
+            border: 2px dashed #000;
+        }
+        
+        .quiz-answer {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Neumorphism Styles */
+        .neumorphic {
+            background-color: var(--neu-bg);
+            box-shadow: 8px 8px 16px var(--neu-shadow-dark),
+                       -8px -8px 16px var(--neu-shadow-light);
+            border-radius: 1.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .light-mode .neumorphic {
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .neumorphic-btn {
+            background-color: var(--neu-bg);
+            box-shadow: 5px 5px 10px var(--neu-shadow-dark),
+                       -5px -5px 10px var(--neu-shadow-light);
+            border-radius: 0.75rem;
+            transition: all 0.2s ease-in-out;
+            color: var(--text-main);
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .neumorphic-btn:hover {
+            box-shadow: 7px 7px 14px var(--neu-shadow-dark),
+                       -7px -7px 14px var(--neu-shadow-light);
+            transform: translateY(-2px);
+        }
+        .neumorphic-btn:active, .neumorphic-btn.selected {
+            box-shadow: inset 5px 5px 10px var(--neu-shadow-dark),
+                       inset -5px -5px 10px var(--neu-shadow-light);
+            transform: translateY(1px);
+            color: var(--accent-yellow);
+            border: 1px solid var(--accent-yellow);
+        }
+
+        .neumorphic-inset {
+            background-color: var(--neu-bg);
+            box-shadow: inset 6px 6px 12px var(--neu-shadow-dark),
+                       inset -6px -6px 12px var(--neu-shadow-light);
+            border-radius: 1rem;
+        }
+
+        /* Accordion Toggle Styles */
+        .toggle-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .toggle-content.is-open { grid-template-rows: 1fr; }
+        .toggle-inner { overflow: hidden; }
+
+        /* Sticky Note Styles */
+        .sticky-note {
+            position: absolute;
+            width: 250px;
+            min-height: 250px;
+            box-shadow: 4px 4px 15px rgba(0,0,0,0.3);
+            border-radius: 4px 4px 12px 4px;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            color: #333;
+            transition: transform 0.1s;
+        }
+        .sticky-note-header {
+            height: 35px;
+            background: rgba(0,0,0,0.1);
+            cursor: grab;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 10px;
+            border-radius: 4px 4px 0 0;
+        }
+        .sticky-note-header:active { cursor: grabbing; }
+        .sticky-note-content {
+            flex-grow: 1;
+            outline: none;
+            padding: 15px;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Inter', sans-serif;
+            font-size: 15px;
+            line-height: 1.6;
+            overflow-y: auto;
+        }
+
+        /* Chatbot Widget Styles */
+        .chat-widget {
+            position: fixed;
+            bottom: 5.5rem;
+            right: 2rem;
+            width: 350px;
+            max-height: 500px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            z-index: 200;
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+        .chat-widget.active {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .chat-header {
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-yellow));
+            color: #000;
+            padding: 1rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-body {
+            padding: 1rem;
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 280px;
+        }
+        .chat-body::-webkit-scrollbar { width: 4px; }
+        .chat-body::-webkit-scrollbar-thumb { background-color: var(--accent-yellow); border-radius: 4px; }
+        
+        .chat-msg {
+            max-width: 85%;
+            padding: 0.85rem;
+            border-radius: 0.75rem;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+        .bot-msg {
+            background-color: var(--neu-bg);
+            color: var(--text-main);
+            border-bottom-left-radius: 0;
+            align-self: flex-start;
+            border: 1px solid var(--border-color);
+        }
+        .user-msg {
+            background-color: var(--accent-yellow);
+            color: #000;
+            border-bottom-right-radius: 0;
+            align-self: flex-end;
+        }
+        .chat-options {
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+            background-color: rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .faq-btn {
+            background: transparent;
+            border: 1px solid var(--accent-yellow);
+            color: var(--accent-yellow);
+            padding: 0.65rem;
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .faq-btn:hover {
+            background: var(--accent-yellow);
+            color: #000;
+        }
+
+        #toast {
+            visibility: hidden;
+            min-width: 280px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 12px 20px;
+            position: fixed;
+            z-index: 300;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 14px;
+            border: 1px solid var(--accent-yellow);
+        }
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+        @keyframes fadein { from { bottom: 0; opacity: 0; } to { bottom: 30px; opacity: 1; } }
+        @keyframes fadeout { from { bottom: 30px; opacity: 1; } to { bottom: 0; opacity: 0; } }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Scroll Progress -->
+    <div class="progress-container"><div class="progress-bar" id="myBar"></div></div>
+
+    <div id="toast"></div>
+
+    <!-- Floating Action Buttons -->
+    <div class="fixed bottom-8 right-8 z-[200] flex flex-col gap-4">
+        <!-- Sticky Note FAB -->
+        <button onclick="spawnStickyNote()" class="p-4 rounded-full bg-pink-400 shadow-2xl hover:scale-110 transition-transform flex items-center justify-center animate-pulse" title="Tambah Nota Lekit">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+        </button>
+        <!-- Chatbot FAB -->
+        <button onclick="toggleChat()" class="p-4 rounded-full bg-accent shadow-2xl hover:scale-110 transition-transform flex items-center justify-center" title="Bantuan FAQ">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+        </button>
+        <!-- Theme FAB -->
+        <button onclick="toggleTheme()" class="p-4 rounded-full bg-[var(--card-bg)] border border-[var(--border-color)] shadow-2xl hover:scale-110 transition-transform flex items-center justify-center" title="Tukar Tema">
+            <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[var(--text-main)]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 5a7 7 0 000 14 7 7 0 000-14z" /></svg>
+        </button>
+    </div>
+
+    <!-- FAQ Chatbot Widget -->
+    <div id="chatWidget" class="chat-widget">
+        <div class="chat-header">
+            <span class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" /></svg>
+                Asisten Cikgu Umaira (UJP 10032)
+            </span>
+            <button onclick="toggleChat()" class="text-black hover:opacity-70 focus:outline-none"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg></button>
+        </div>
+        <div id="chatBody" class="chat-body text-base">
+            <div class="chat-msg bot-msg">Salam Usahawan TVET! Saya sedia membantu anda memahami ekosistem **Facebook, Instagram & WhatsApp** serta rahsia fotografi produk kraf tangan.</div>
+        </div>
+        <div id="chatOptions" class="chat-options">
+            <button onclick="askFaq('q1')" class="faq-btn">Mana satu pilihan: FB atau IG?</button>
+            <button onclick="askFaq('q2')" class="faq-btn">Kenapa akaun tidak boleh berhabuk?</button>
+            <button onclick="askFaq('q3')" class="faq-btn">Bagaimana fungsi WhatsApp Business?</button>
+            <button onclick="askFaq('q4')" class="faq-btn">Apa rahsia fotografi produk WOW?</button>
+        </div>
+    </div>
+
+    <!-- Header / Hero -->
+    <header class="relative min-h-[90vh] flex flex-col justify-center items-center text-center px-6 border-b-4 border-[var(--accent-yellow)] overflow-hidden">
+        <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line></svg>
+        </div>
+        
+        <!-- Logo Badge -->
+        <div class="mb-8 relative z-10 bg-white px-8 py-3 rounded-2xl shadow-[0_4px_20px_rgba(255,255,255,0.2)] inline-block">
+            <span class="text-black font-extrabold text-xl tracking-wider uppercase">MODUL TVET UJP 10032</span>
+        </div>
+        
+        <span class="text-accent uppercase tracking-[0.4em] text-sm font-bold mb-6 relative z-10">Bab 11 (Unit 4) — Cikgu Umaira</span>
+        <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold mb-6 display-font tracking-tighter leading-tight relative z-10">
+            KUASAI MEDIA<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500">PEMASARAN BAHARU!</span>
+        </h1>
+        <p class="text-lg md:text-2xl font-light opacity-90 max-w-3xl mb-10 relative z-10">
+            "Di mana ada pelanggan, di situ usahawan mesti berada!" Kuasai Ekosistem <span class="font-bold text-accent">Facebook, Instagram & WhatsApp</span> serta Teknik Fotografi Produk WOW.
+        </p>
+        <div class="flex gap-4 justify-center flex-wrap relative z-10">
+            <a href="#mitos-realiti" class="bg-transparent border border-accent-yellow text-accent px-6 py-3 rounded-full text-sm font-bold uppercase tracking-widest hover:bg-white/10 transition-colors">Semak Mitos</a>
+            <a href="#ai-lab" class="bg-accent text-black px-6 py-3 rounded-full text-sm font-bold uppercase tracking-widest hover:bg-white transition-colors">Makmal AI Pemasaran</a>
+            <button onclick="downloadApp()" class="bg-white/10 border border-white/20 text-[var(--text-main)] px-6 py-3 rounded-full text-sm font-bold uppercase tracking-widest hover:bg-white/20 transition-colors flex items-center gap-2 backdrop-blur-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg> Simpan Mod Offline
+            </button>
+        </div>
+        <!-- MAKLUMAN ARAHAN -->
+        <p class="text-xs md:text-sm text-[var(--text-main)] opacity-90 mt-8 max-w-2xl mx-auto relative z-10 font-light leading-relaxed border border-white/10 bg-black/40 p-4 rounded-xl backdrop-blur-sm">
+            <strong class="text-accent-yellow">📌 Panduan Pengajar & Pelatih:</strong> Gunakan butang nota lekit pink untuk mencatat idea perniagaan kraf tangan semasa sesi amali. Simpan playbook ini untuk kegunaan luar talian di bengkel!
+        </p>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="sticky-nav px-6 py-4 flex justify-between items-center transition-colors">
+        <div class="text-lg md:text-xl font-bold display-font tracking-widest uppercase">Modul <span class="text-accent">Big 3 Media</span></div>
+        <div class="hidden lg:flex space-x-6 text-xs uppercase tracking-[0.2em] font-bold">
+            <a href="#mitos-realiti" class="hover:text-accent transition-colors">Mitos & Realiti</a>
+            <a href="#garis-panduan" class="hover:text-accent transition-colors">Matriks Big 3</a>
+            <a href="#6-elemen" class="hover:text-accent transition-colors">6 Elemen Pemasaran</a>
+            <a href="#simulasi" class="hover:text-accent transition-colors">Simulasi Amali</a>
+            <a href="#audit" class="hover:text-accent transition-colors">Audit Akaun</a>
+            <a href="#ai-lab" class="text-accent hover:text-white transition-colors border-b border-accent">Makmal AI</a>
+        </div>
+    </nav>
+
+    <!-- Mitos vs Realiti Section -->
+    <section id="mitos-realiti" class="py-20 px-6 max-w-6xl mx-auto relative">
+        <div class="text-center mb-16 reveal">
+            <span class="text-accent text-sm font-bold tracking-widest uppercase">Minda Usahawan Digital</span>
+            <h2 class="text-3xl md:text-4xl font-bold display-font mt-2 mb-4">Mitos vs Realiti Pemasaran Maya</h2>
+            <p class="opacity-80 font-light max-w-2xl mx-auto text-base">
+                Membuka perniagaan maya bukan sekadar membuat akaun media sosial. Mari kita betulkan tanggapan lazim sebelum memulakan aktiviti!
+            </p>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-6 relative z-10">
+            <!-- Mitos 1 -->
+            <div class="blueprint-card p-8 rounded-xl reveal flex flex-col h-full border-t-4 border-t-red-500">
+                <div class="text-red-500 font-bold uppercase tracking-wider text-xs mb-2">Mitos #1</div>
+                <h3 class="text-xl font-bold mb-3 display-font">Boleh Biarkan Akaun Berhabuk</h3>
+                <p class="text-sm opacity-80 leading-relaxed font-light flex-grow mb-4">"Akaun perniagaan tak perlu selalu dikemas kini jika tiada stok produk baharu."</p>
+                <div class="p-4 bg-black/20 rounded-lg border border-l-4 border-l-green-500 border-white/10">
+                    <strong class="text-accent text-sm block mb-1">Realiti Usahawan:</strong>
+                    <p class="text-xs opacity-90 leading-relaxed">Pelanggan menilai perniagaan anda melalui posting terakhir! Akaun yang lama tidak dikemas kini kelihatan seperti **kedai yang sudah ditutup** atau tidak dipercayai.</p>
+                </div>
+            </div>
+            
+            <!-- Mitos 2 -->
+            <div class="blueprint-card p-8 rounded-xl reveal flex flex-col h-full border-t-4 border-t-red-500" style="transition-delay: 0.1s;">
+                <div class="text-red-500 font-bold uppercase tracking-wider text-xs mb-2">Mitos #2</div>
+                <h3 class="text-xl font-bold mb-3 display-font">Semua Platform Adalah Sama</h3>
+                <p class="text-sm opacity-80 leading-relaxed font-light flex-grow mb-4">"Post perkara yang sama di FB, IG dan WhatsApp tanpa sebarang perbezaan format."</p>
+                <div class="p-4 bg-black/20 rounded-lg border border-l-4 border-l-green-500 border-white/10">
+                    <strong class="text-accent text-sm block mb-1">Realiti Usahawan:</strong>
+                    <p class="text-xs opacity-90 leading-relaxed">Setiap platform mempunyai fungsi unik! **FB** ialah Hab Maklumat/Komuniti, **IG** ialah Etalase Visual/Reels, dan **WA** ialah Kaunter Bayaran & Khidmat Pelanggan.</p>
+                </div>
+            </div>
+
+            <!-- Mitos 3 -->
+            <div class="blueprint-card p-8 rounded-xl reveal flex flex-col h-full border-t-4 border-t-red-500" style="transition-delay: 0.2s;">
+                <div class="text-red-500 font-bold uppercase tracking-wider text-xs mb-2">Mitos #3</div>
+                <h3 class="text-xl font-bold mb-3 display-font">Fotografi Perlu Kamera Mahal</h3>
+                <p class="text-sm opacity-80 leading-relaxed font-light flex-grow mb-4">"Gambar produk kraf tangan hanya cantik jika guna kamera DSLR dan studio mahal."</p>
+                <div class="p-4 bg-black/20 rounded-lg border border-l-4 border-l-green-500 border-white/10">
+                    <strong class="text-accent text-sm block mb-1">Realiti Usahawan:</strong>
+                    <p class="text-xs opacity-90 leading-relaxed">Cukup sekadar **telefon pintar**, pencahayaan dari hadapan (bukan backlight), Hukum Pertiga (Rule of Thirds), dan latar belakang yang bersih!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Interactive Quiz -->
+        <div class="mt-16 max-w-3xl mx-auto neumorphic p-8 md:p-12 reveal relative z-10">
+            <h3 class="text-lg md:text-xl font-bold text-accent mb-4 flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> 
+                Ujian Pantas Cikgu Umaira!
+            </h3>
+            <p class="text-base leading-relaxed mb-6 font-medium">
+                "Antara Facebook dan Instagram, platform manakah yang PALING SESUAI dijadikan Galeri Visual Estetika untuk memukau pandangan pertama bakal pembeli kraf tangan?"
+            </p>
+            <div class="flex flex-col md:flex-row gap-4">
+                <button onclick="handleQuiz('quiz1', false, 'Facebook lebih berfungsi sebagai Hab Maklumat & Komuniti (artikel/pautan panjang), manakala Instagram adalah raja galeri visual estetika.', this)" class="neumorphic-btn flex-1 py-4 px-6 font-bold text-sm">Facebook</button>
+                <button onclick="handleQuiz('quiz1', true, 'Tepat sekali! Instagram memperagakan gambar, Reels, dan estetika kraf tangan untuk membina keinginan pada pandangan pertama.', this)" class="neumorphic-btn flex-1 py-4 px-6 font-bold text-sm">Instagram</button>
+            </div>
+            <div id="quiz1-feedback" class="hidden mt-6 p-6 rounded-xl text-sm neumorphic-inset"><div id="quiz1-title"></div><div id="quiz1-desc" class="opacity-90 leading-relaxed font-light"></div></div>
+        </div>
+    </section>
+
+    <!-- Garis Panduan Section -->
+    <section id="garis-panduan" class="py-20 px-6 border-t border-dashed border-gray-700 relative">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-accent text-sm font-bold tracking-widest uppercase">Kerangka Pemasaran TVET</span>
+                <h2 class="text-3xl md:text-4xl font-bold display-font mt-2 mb-4">Matriks Platform Big 3 & Teknik Fotografi</h2>
+                <p class="opacity-80 font-light max-w-3xl mx-auto text-base">
+                    Memahami ekosistem perniagaan maya dan formula visual untuk menukarkan pelawat menjadi pembeli setia.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-10 reveal">
+                <!-- Concept 1 -->
+                <div class="blueprint-card p-8 rounded-2xl shadow-xl flex flex-col h-full border-t-4 border-t-accent-orange">
+                    <h3 class="text-xl md:text-2xl font-bold mb-4 flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-full bg-accent-orange/20 text-accent-orange flex items-center justify-center text-lg font-bold">1</span>
+                        Ekosistem Big 3 Pemasaran
+                    </h3>
+                    <p class="text-sm font-light opacity-90 mb-6 leading-relaxed">
+                        Tiga gabungan platform utama yang membentuk corong jualan (sales funnel) perniagaan maya usahawan.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="p-4 bg-black/20 rounded-lg border-l-4 border-accent-orange">
+                            <h4 class="font-bold text-sm text-accent mb-1">📘 Facebook — Kedai Rasmi & Komuniti</h4>
+                            <p class="text-xs opacity-80 leading-relaxed"><strong>Kekuatan:</strong> Artikel panjang, info rasmi & pembinaan komuniti.<br><strong>Audience:</strong> Pelbagai lapisan umur.<br><strong>Tujuan:</strong> Membina kesedaran jenama & hab maklumat.</p>
+                        </div>
+                        <div class="p-4 bg-black/20 rounded-lg border-l-4 border-accent-orange">
+                            <h4 class="font-bold text-sm text-accent mb-1">📸 Instagram — Etalase & Galeri Maya</h4>
+                            <p class="text-xs opacity-80 leading-relaxed"><strong>Kekuatan:</strong> Gambar berkualiti, Reels & gaya estetika.<br><strong>Audience:</strong> Golongan belia & muda.<br><strong>Tujuan:</strong> Memukau visual & membina keinginan membeli.</p>
+                        </div>
+                        <div class="p-4 bg-black/20 rounded-lg border-l-4 border-accent-yellow">
+                            <h4 class="font-bold text-sm text-accent-yellow mb-1">💬 WhatsApp — Kaunter Bayaran & Khidmat Pelanggan</h4>
+                            <p class="text-xs opacity-80 leading-relaxed"><strong>Kekuatan:</strong> Komunikasi langsung, Katalog & Balasan Automatik.<br><strong>Audience:</strong> Pembeli serius.<br><strong>Tujuan:</strong> Menutup jualan (closing) & sokongan pelanggan.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Concept 2 -->
+                <div class="blueprint-card p-8 rounded-2xl shadow-xl flex flex-col h-full border-t-4 border-t-accent-yellow">
+                    <h3 class="text-xl md:text-2xl font-bold mb-4 flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-full bg-accent/20 text-accent flex items-center justify-center text-lg font-bold">2</span>
+                        Rahsia Sudut Menarik Fotografi Produk
+                    </h3>
+                    <p class="text-sm font-light opacity-90 mb-4 leading-relaxed">
+                        Di media sosial, visual adalah **RAJA**. Kualiti gambar dan komposisi menarik menentukan persepsi jenama anda.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="p-4 bg-black/20 rounded-lg">
+                            <h4 class="font-bold text-sm text-accent-yellow mb-2 flex items-center gap-2">
+                                ☀️ Pencahayaan (Lighting)
+                            </h4>
+                            <p class="text-xs opacity-85 leading-relaxed">Pastikan sumber cahaya mengarah terus KE PRODUK, bukan dari belakang produk (sebabkan kesan backlight gelap).</p>
+                        </div>
+                        <div class="p-4 bg-black/20 rounded-lg">
+                            <h4 class="font-bold text-sm text-accent-yellow mb-2 flex items-center gap-2">
+                                📐 Komposisi (Hukum Pertiga / Rule of Thirds)
+                            </h4>
+                            <p class="text-xs opacity-85 leading-relaxed">Aktifkan grid kamera. Letakkan fokal utama produk kraf tangan pada titik persilangan grid untuk hasil seimbang dan profesional.</p>
+                        </div>
+                        <div class="p-4 bg-black/20 rounded-lg">
+                            <h4 class="font-bold text-sm text-accent-yellow mb-2 flex items-center gap-2">
+                                🖼️ Latar Belakang (Clean Background)
+                            </h4>
+                            <p class="text-xs opacity-85 leading-relaxed">Gunakan latar belakang yang bersih dan tidak berselerak (cth: Photo booth atau latar kontras) supaya produk lebih menonjol.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6 Elemen Utama -->
+    <section id="6-elemen" class="py-20 px-6 max-w-6xl mx-auto border-t border-dashed border-gray-600 mb-12 relative">
+        <div class="text-center mb-12 reveal">
+            <span class="text-accent text-sm font-bold tracking-widest uppercase">Langkah Amali Usahawan</span>
+            <h2 class="text-3xl md:text-5xl font-bold display-font mt-2">6 Langkah Pemasaran Media Baharu</h2>
+        </div>
+
+        <!-- Draggable Tip Bubble -->
+        <div class="absolute right-4 lg:right-10 top-32 z-[90] max-w-[280px] hidden lg:block draggable-bubble" style="top: 150px; left: 80%;">
+            <div class="flex justify-between items-start mb-2"><span class="text-sm font-bold block">💡 Petua Cikgu Umaira:</span><span class="opacity-50 text-xs ml-2" title="Heret">✥</span></div>
+            <p class="text-xs font-normal">Tukarkan akaun sosial peribadi kepada <strong>Akaun Professional / Business</strong> untuk mendapatkan akses Analytics & Katalog!</p>
+        </div>
+
+        <div class="bg-black/30 border-l-4 border-accent-yellow p-8 rounded-xl max-w-5xl mx-auto mb-12 reveal text-left shadow-lg">
+            <h3 class="font-bold text-xl mb-4 text-white">Prinsip Pelaksanaan Pelatih TVET</h3>
+            <p class="text-sm md:text-base font-light opacity-90 leading-relaxed text-[var(--text-main)]">
+                Pelatih TVET perlu melatih diri melayan akaun maya seperti kedai fizikal. Bermula daripada susun atur profil, penggambaran produk di Photo booth bengkel, hingga persediaan skrip jualan WhatsApp.
+            </p>
+        </div>
+
+        <!-- Flip Cards Grid for 6 Steps -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 reveal relative z-10">
+            <!-- Step 1 -->
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="w-14 h-14 rounded-full border-2 border-accent-yellow flex items-center justify-center text-xl font-bold mb-4">1</div>
+                        <h4 class="font-bold text-base mb-2 text-accent">Semak Setting Akaun</h4>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70 block">Langkah 1</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <h4 class="font-bold text-sm mb-3 text-accent uppercase">Semak Setting Akaun</h4>
+                        <p class="text-xs opacity-90 leading-relaxed text-left">Tukar akaun kepada Business/Professional. Pastikan nama perniagaan jelas dan Bio ditulis lengkap menggambarkan kepakaran produk kraf anda.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="w-14 h-14 rounded-full border-2 border-accent-yellow flex items-center justify-center text-xl font-bold mb-4">2</div>
+                        <h4 class="font-bold text-base mb-2 text-accent">Sertakan Pautan WhatsApp</h4>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70 block">Langkah 2</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <h4 class="font-bold text-sm mb-3 text-accent uppercase">Sertakan Pautan WhatsApp</h4>
+                        <p class="text-xs opacity-90 leading-relaxed text-left">Letakkan link terus ke WhatsApp (cth: wa.me/601xxx) di dalam Bio FB & IG supaya pelanggan tidak perlu menaip nombor secara manual.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="w-14 h-14 rounded-full border-2 border-accent-yellow flex items-center justify-center text-xl font-bold mb-4">3</div>
+                        <h4 class="font-bold text-base mb-2 text-accent">Sesi Fotografi Studio</h4>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70 block">Langkah 3</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <h4 class="font-bold text-sm mb-3 text-accent uppercase">Sesi Fotografi Studio</h4>
+                        <p class="text-xs opacity-90 leading-relaxed text-left">Gunakan Photo booth kelas/bengkel. Pilih 1 produk kraf tangan, gunakan cahaya hadapan dan kemaskan latar belakang sebelum mengambil gambar.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="w-14 h-14 rounded-full border-2 border-accent-yellow flex items-center justify-center text-xl font-bold mb-4">4</div>
+                        <h4 class="font-bold text-base mb-2 text-accent">Bina Galeri IG Memukau</h4>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70 block">Langkah 4</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <h4 class="font-bold text-sm mb-3 text-accent uppercase">Bina Galeri IG Memukau</h4>
+                        <p class="text-xs opacity-90 leading-relaxed text-left">Muat naik gambar berresolusi tinggi ke Instagram. Susun etalase supaya nampak estetik dan konsisten dari segi tema warna.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="w-14 h-14 rounded-full border-2 border-accent-yellow flex items-center justify-center text-xl font-bold mb-4">5</div>
+                        <h4 class="font-bold text-base mb-2 text-accent">Susun Katalog WA Business</h4>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70 block">Langkah 5</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <h4 class="font-bold text-sm mb-3 text-accent uppercase">Susun Katalog WA Business</h4>
+                        <p class="text-xs opacity-90 leading-relaxed text-left">Masukkan senarai produk, harga, huraian kraf, dan foto ke dalam Katalog WhatsApp Business untuk memudahkan pelanggan memilih.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 6 -->
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="w-14 h-14 rounded-full bg-accent text-black flex items-center justify-center text-xl font-bold mb-4">6</div>
+                        <h4 class="font-bold text-base mb-2 text-accent">Tutup Jualan Pantas</h4>
+                        <span class="text-[10px] uppercase tracking-widest opacity-90 text-white block">Langkah 6</span>
+                    </div>
+                    <div class="flip-card-back" style="background: var(--accent-orange); border-color: #fff;">
+                        <h4 class="font-bold text-sm mb-3 text-black uppercase">Tutup Jualan Pantas</h4>
+                        <p class="text-xs text-black font-semibold leading-relaxed text-left">Sediakan **Balasan Automatik (Quick Replies)** di WhatsApp untuk menjawab soalan lazim dan mengesahkan pesanan pembeli dengan serta-merta.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Simulasi Perbandingan -->
+    <section id="simulasi" class="py-20 px-6 max-w-6xl mx-auto relative border-t border-dashed border-gray-600">
+        <div class="text-center mb-16 reveal">
+            <h2 class="text-3xl md:text-4xl font-bold display-font mb-4">Simulasi Amali: Cara Biasa vs Cara Pakar</h2>
+            <p class="opacity-70 text-sm md:text-base max-w-2xl mx-auto">Perbandingan amalan biasa berbanding teknik profesional dalam pengurusan media perniagaan.</p>
+        </div>
+
+        <div class="space-y-6 max-w-5xl mx-auto">
+            <!-- Simulasi 1 -->
+            <div class="blueprint-card rounded-xl reveal overflow-hidden">
+                <button class="w-full text-left p-6 flex justify-between items-center focus:outline-none hover:bg-black/10 transition-colors group" onclick="toggleSimulasi(this)">
+                    <div>
+                        <h3 class="text-lg md:text-xl font-bold display-font border-l-4 border-accent-yellow pl-4 group-hover:text-accent transition-colors">Simulasi 1: Profil & Bio Media Sosial</h3>
+                        <span class="text-xs font-light opacity-85 block mt-2 pl-5">Tetapan maklumat perniagaan pada pandangan pertama</span>
+                    </div>
+                    <div class="text-accent transform transition-transform duration-300 icon-arrow ml-4 shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg></div>
+                </button>
+                <div class="toggle-content"><div class="toggle-inner"><div class="p-6 pt-0 border-t border-white/10 mt-2 text-sm">
+                    <div class="grid md:grid-cols-2 gap-6 mt-4">
+                        <div class="bg-red-500/10 p-5 rounded-lg border border-red-500/30">
+                            <h4 class="font-bold text-red-400 mb-2">❌ Cara Biasa (Akaun Hibrid Peribadi)</h4>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3">Guna akaun peribadi, bio kosong atau sekadar "DM for order". Tiada pautan WhatsApp dan gambar profil kabur.</p>
+                            <span class="text-[10px] bg-red-900/50 text-red-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center">Kurang Profesional — Menurunkan keyakinan pembeli</span>
+                        </div>
+                        <div class="bg-green-500/10 p-5 rounded-lg border border-green-500/30">
+                            <h4 class="font-bold text-green-400 mb-2">✅ Cara Pakar (Akaun Business Rasmi)</h4>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3">Tukar ke Business Account. Bio menyatakan nilai unik (cth: "Pengeluar Kraf Anyaman Asli TVET"). Pautan wa.me terus diletakkan di bio.</p>
+                            <span class="text-[10px] bg-green-900/50 text-green-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center">Sedia Berniaga — Memudahkan prospek terus berhubung</span>
+                        </div>
+                    </div>
+                </div></div></div>
+            </div>
+
+            <!-- Simulasi 2 -->
+            <div class="blueprint-card rounded-xl reveal overflow-hidden">
+                <button class="w-full text-left p-6 flex justify-between items-center focus:outline-none hover:bg-black/10 transition-colors group" onclick="toggleSimulasi(this)">
+                    <div>
+                        <h3 class="text-lg md:text-xl font-bold display-font border-l-4 border-accent-yellow pl-4 group-hover:text-accent transition-colors">Simulasi 2: Pengambilan Foto Produk Kraf</h3>
+                        <span class="text-xs font-light opacity-85 block mt-2 pl-5">Aktiviti penggambaran amali di Photo booth</span>
+                    </div>
+                    <div class="text-accent transform transition-transform duration-300 icon-arrow ml-4 shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg></div>
+                </button>
+                <div class="toggle-content"><div class="toggle-inner"><div class="p-6 pt-0 border-t border-white/10 mt-2 text-sm">
+                    <div class="grid md:grid-cols-2 gap-6 mt-4">
+                        <div class="bg-red-500/10 p-5 rounded-lg border border-red-500/30">
+                            <h4 class="font-bold text-red-400 mb-2">❌ Cara Biasa (Tangkap Muat)</h4>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3">Ambil gambar di atas meja kerja berselerak, membelakangi tingkap (backlight), dan produk diletakkan secara senget di tengah gambar.</p>
+                            <span class="text-[10px] bg-red-900/50 text-red-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center">Hasil Malap — Kualiti kraf nampak murah</span>
+                        </div>
+                        <div class="bg-green-500/10 p-5 rounded-lg border border-green-500/30">
+                            <h4 class="font-bold text-green-400 mb-2">✅ Cara Pakar (Teknik 3 Petua Studio)</h4>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3">Cahaya dari depan/sisi, latar belakang kontras bersambung, dan menggunakan Hukum Pertiga (Rule of Thirds) untuk fokal yang dinamik.</p>
+                            <span class="text-[10px] bg-green-900/50 text-green-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center">Visual Premium — Menaikkan nilai estetika kraf</span>
+                        </div>
+                    </div>
+                </div></div></div>
+            </div>
+
+            <!-- Simulasi 3 -->
+            <div class="blueprint-card rounded-xl reveal overflow-hidden">
+                <button class="w-full text-left p-6 flex justify-between items-center focus:outline-none hover:bg-black/10 transition-colors group" onclick="toggleSimulasi(this)">
+                    <div>
+                        <h3 class="text-lg md:text-xl font-bold display-font border-l-4 border-accent-yellow pl-4 group-hover:text-accent transition-colors">Simulasi 3: Penulisan Kapsyen FB & IG</h3>
+                        <span class="text-xs font-light opacity-85 block mt-2 pl-5">Penyampaian mesej dan Call-To-Action (CTA)</span>
+                    </div>
+                    <div class="text-accent transform transition-transform duration-300 icon-arrow ml-4 shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg></div>
+                </button>
+                <div class="toggle-content"><div class="toggle-inner"><div class="p-6 pt-0 border-t border-white/10 mt-2 text-sm">
+                    <div class="grid md:grid-cols-2 gap-6 mt-4">
+                        <div class="bg-red-500/10 p-5 rounded-lg border border-red-500/30">
+                            <h4 class="font-bold text-red-400 mb-2">❌ Cara Biasa (Posting Datar)</h4>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3">"Beg kraf untuk dijual. RM50. Berminat DM." Tiada penceritaan pembuatan kraf dan tiada ajakan tindakan yang menarik.</p>
+                            <span class="text-[10px] bg-red-900/50 text-red-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center">Rendah Engagement — Diabaikan oleh pengguna media sosial</span>
+                        </div>
+                        <div class="bg-green-500/10 p-5 rounded-lg border border-green-500/30">
+                            <h4 class="font-bold text-green-400 mb-2">✅ Cara Pakar (Hook + Story + CTA)</h4>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3">Awal kapsyen dengan soalan memikat (Hook), ceritakan ketelitian hasil tangan (Storytelling), dan tutup dengan CTA pantas ke link WhatsApp.</p>
+                            <span class="text-[10px] bg-green-900/50 text-green-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center">Tinggi Konversi — Mendorong interaksi & pembelian</span>
+                        </div>
+                    </div>
+                </div></div></div>
+            </div>
+
+            <!-- Simulasi 4 -->
+            <div class="blueprint-card rounded-xl reveal overflow-hidden">
+                <button class="w-full text-left p-6 flex justify-between items-center focus:outline-none hover:bg-black/10 transition-colors group" onclick="toggleSimulasi(this)">
+                    <div>
+                        <h3 class="text-lg md:text-xl font-bold display-font border-l-4 border-accent-yellow pl-4 group-hover:text-accent transition-colors">Simulasi 4: Khidmat Pelanggan di WhatsApp</h3>
+                        <span class="text-xs font-light opacity-85 block mt-2 pl-5">Pengurusan bakal pembeli pada peringkat penutupan jualan</span>
+                    </div>
+                    <div class="text-accent transform transition-transform duration-300 icon-arrow ml-4 shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg></div>
+                </button>
+                <div class="toggle-content"><div class="toggle-inner"><div class="p-6 pt-0 border-t border-white/10 mt-2 text-sm">
+                    <div class="grid md:grid-cols-2 gap-6 mt-4">
+                        <div class="bg-red-500/10 p-5 rounded-lg border border-red-500/30">
+                            <h4 class="font-bold text-red-400 mb-2">❌ Cara Biasa (Menaip Manual Lambat)</h4>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3">Lambat balas mesej, perlu taip gambar dan harga satu per satu, serta tiada template aluan automatik.</p>
+                            <span class="text-[10px] bg-red-900/50 text-red-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center">Prospek Lari — Pelanggan membeli daripada pesaing lain</span>
+                        </div>
+                        <div class="bg-green-500/10 p-5 rounded-lg border border-green-500/30">
+                            <h4 class="font-bold text-green-400 mb-2">✅ Cara Pakar (WhatsApp Business Automation)</h4>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3">Mesej aluan automatik aktif, hantar link Katalog Produk berdaftar, dan guna Quick Replies untuk butiran pembayaran.</p>
+                            <span class="text-[10px] bg-green-900/50 text-green-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center">Pantas & Sistematik — Menutup jualan dalam masa singkat</span>
+                        </div>
+                    </div>
+                </div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tips Praktikal Section -->
+    <section id="tips" class="py-20 px-6 max-w-6xl mx-auto border-t border-dashed border-gray-600">
+        <div class="text-center mb-16 reveal">
+            <span class="text-accent text-sm font-bold tracking-widest uppercase">Petua Pantas Cikgu Umaira</span>
+            <h2 class="text-3xl md:text-4xl font-bold display-font mt-2 mb-4">4 Tips Emas Usahawan Maya</h2>
+            <p class="opacity-70 text-sm md:text-base max-w-2xl mx-auto">Amalkan petua praktikal ini untuk memastikan akaun anda sentiasa relevan dan menghasilkan jualan.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 reveal">
+            <div class="blueprint-card p-6 rounded-xl border-t-4 border-t-accent-yellow">
+                <div class="text-3xl mb-4">💡</div>
+                <h3 class="text-base font-bold mb-2 display-font">Tip #1: Elak Backlight</h3>
+                <p class="text-xs opacity-80 leading-relaxed">Semasa mengambil gambar kraf di kelas, pastikan tingkap/lampu berada di BELAKANG telefon anda, mengarah ke produk.</p>
+            </div>
+            <div class="blueprint-card p-6 rounded-xl border-t-4 border-t-accent-orange">
+                <div class="text-3xl mb-4">📅</div>
+                <h3 class="text-base font-bold mb-2 display-font">Tip #2: Jadual Posting</h3>
+                <p class="text-xs opacity-80 leading-relaxed">Sediakan sekurang-kurangnya 3 kandungan seminggu. Jangan biarkan akaun anda kelihatan seperti kedai yang tutup.</p>
+            </div>
+            <div class="blueprint-card p-6 rounded-xl border-t-4 border-t-green-500">
+                <div class="text-3xl mb-4">📲</div>
+                <h3 class="text-base font-bold mb-2 display-font">Tip #3: Katalog Berfoto</h3>
+                <p class="text-xs opacity-80 leading-relaxed">Pastikan setiap item dalam Katalog WhatsApp Business dilengkapi gambar berkualiti, variasi dan harga yang jelas.</p>
+            </div>
+            <div class="blueprint-card p-6 rounded-xl border-t-4 border-t-blue-500">
+                <div class="text-3xl mb-4">🔗</div>
+                <h3 class="text-base font-bold mb-2 display-font">Tip #4: Pautan Direct</h3>
+                <p class="text-xs opacity-80 leading-relaxed">Sentiasa sediakan pautan ringkas (wa.me) pada akhir setiap posting FB supaya bakal pembeli boleh terus menekan dan bertanya.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Senarai Semak / Audit Section -->
+    <section id="audit" class="py-20 px-6 bg-black/30">
+        <div class="max-w-4xl mx-auto reveal">
+            <div class="flex flex-col md:flex-row items-center gap-6 mb-10 text-center md:text-left">
+                <div class="text-accent"><svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></div>
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold display-font mb-2">Audit Akaun Perniagaan & Visual Products</h2>
+                    <p class="text-sm opacity-70">Semak persediaan akaun media sosial perniagaan anda berlandaskan senarai semak amali ini.</p>
+                </div>
+            </div>
+            <div class="blueprint-card p-8 rounded-2xl shadow-xl">
+                <ul class="space-y-4 font-mono text-xs md:text-sm" id="checklist">
+                    <li class="check-item flex items-center gap-4 p-4 hover:bg-white/5 rounded-lg border border-transparent hover:border-white/10" onclick="this.classList.toggle('done')">
+                        <div class="w-6 h-6 border-2 border-accent-yellow rounded flex items-center justify-center shrink-0"></div>
+                        <span>Akaun Facebook / Instagram telah ditukar kepada mod Professional / Business Account?</span>
+                    </li>
+                    <li class="check-item flex items-center gap-4 p-4 hover:bg-white/5 rounded-lg border border-transparent hover:border-white/10" onclick="this.classList.toggle('done')">
+                        <div class="w-6 h-6 border-2 border-accent-yellow rounded flex items-center justify-center shrink-0"></div>
+                        <span>Bio profil mengandungi huraian perniagaan yang jelas beserta pautan terus ke nombor WhatsApp (wa.me)?</span>
+                    </li>
+                    <li class="check-item flex items-center gap-4 p-4 hover:bg-white/5 rounded-lg border border-transparent hover:border-white/10" onclick="this.classList.toggle('done')">
+                        <div class="w-6 h-6 border-2 border-accent-yellow rounded flex items-center justify-center shrink-0"></div>
+                        <span>Gambar produk dipetik menggunakan cahaya dari hadapan (tiada sebarang kesan backlight gelap)?</span>
+                    </li>
+                    <li class="check-item flex items-center gap-4 p-4 hover:bg-white/5 rounded-lg border border-transparent hover:border-white/10" onclick="this.classList.toggle('done')">
+                        <div class="w-6 h-6 border-2 border-accent-yellow rounded flex items-center justify-center shrink-0"></div>
+                        <span>Komposisi gambar mengaplikasikan Hukum Pertiga (Rule of Thirds) dan latar belakang yang bersih?</span>
+                    </li>
+                    <li class="check-item flex items-center gap-4 p-4 hover:bg-white/5 rounded-lg border border-transparent hover:border-white/10" onclick="this.classList.toggle('done')">
+                        <div class="w-6 h-6 border-2 border-accent-yellow rounded flex items-center justify-center shrink-0"></div>
+                        <span>Katalog WhatsApp Business diselenggara lengkap dengan gambar, penerangan kraf, dan penetapan harga?</span>
+                    </li>
+                    <li class="check-item flex items-center gap-4 p-4 hover:bg-white/5 rounded-lg border border-transparent hover:border-white/10" onclick="this.classList.toggle('done')">
+                        <div class="w-6 h-6 border-2 border-accent-yellow rounded flex items-center justify-center shrink-0"></div>
+                        <span>Setiap posting mempunyai Call-To-Action (CTA) yang jelas mengarahkan pembeli ke kaunter jualan?</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sandbox Makmal AI -->
+    <section id="ai-lab" class="py-20 px-6 bg-[rgba(11,19,43,0.95)] border-y-4 border-accent-yellow relative overflow-hidden">
+        <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: linear-gradient(var(--accent-yellow) 1px, transparent 1px), linear-gradient(90deg, var(--accent-yellow) 1px, transparent 1px); background-size: 50px 50px;"></div>
+        <div class="max-w-5xl mx-auto relative z-10 reveal">
+            <div class="text-center mb-12">
+                <span class="inline-flex items-center gap-2 bg-accent/20 text-accent px-5 py-2 rounded-full text-xs font-bold uppercase tracking-widest mb-6"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg> Makmal Generasi Strategi Pemasaran</span>
+                <h2 class="text-3xl md:text-5xl font-bold display-font mb-4">Sandbox Pemasaran Media TVET</h2>
+                <p class="opacity-80 font-light max-w-2xl mx-auto text-sm md:text-base">
+                    Masukkan nama produk kraf tangan atau perkhidmatan TVET anda. AI simulator akan merangka strategi persembahan visual, kapsyen memikat, dan tetapan WhatsApp Business.
+                </p>
+            </div>
+
+            <div class="blueprint-card p-6 md:p-10 rounded-2xl shadow-2xl border-2 border-accent-yellow bg-black/40 backdrop-blur-xl">
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="md:col-span-2">
+                        <label for="topicInput" class="block text-xs uppercase tracking-widest font-bold opacity-70 mb-3 text-white">Nama Produk Kraf Tangan / Perkhidmatan TVET</label>
+                        <input type="text" id="topicInput" placeholder="Cth: Beg Anyaman Rotan, Ukiran Kayu, Servis Elektrik..." class="w-full bg-[var(--bg-blueprint)] border border-[var(--border-color)] text-[var(--text-main)] px-4 py-3.5 rounded-lg outline-none focus:border-[var(--accent-yellow)] transition-colors font-mono text-sm">
+                    </div>
+                    <div>
+                        <label for="domainSelect" class="block text-xs uppercase tracking-widest font-bold opacity-70 mb-3 text-white">Platform Utama</label>
+                        <select id="domainSelect" class="w-full bg-[var(--bg-blueprint)] border border-[var(--border-color)] text-[var(--text-main)] px-4 py-3.5 rounded-lg outline-none focus:border-[var(--accent-yellow)] transition-colors font-mono text-sm">
+                            <option value="Instagram (Visual & Reels)">Instagram (Visual & Reels)</option>
+                            <option value="Facebook (Komuniti & Info)">Facebook (Komuniti & Info)</option>
+                            <option value="WhatsApp Business (Closing)">WhatsApp Business (Closing)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <button id="btnGenerate" onclick="generatePairing()" class="bg-accent text-black hover:bg-white px-10 py-4 rounded-full font-bold uppercase tracking-widest transition-all transform hover:scale-105 flex items-center justify-center mx-auto gap-2 w-full md:w-auto text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg> 
+                        Bina Blueprint Pemasaran
+                    </button>
+                </div>
+
+                <div id="aiError" class="hidden mt-8 bg-red-500/20 border border-red-500 text-red-200 p-5 rounded-lg text-sm text-center">Ralat penjanaan automatik. Sila cuba sekali lagi.</div>
+                <div id="aiLoading" class="hidden mt-8 flex flex-col items-center justify-center py-6"><div class="loader mb-4"></div><p class="text-accent text-xs font-mono animate-pulse">Sedang merangka strategi visual & sudut penggambaran Cikgu Umaira...</p></div>
+
+                <div id="aiOutput" class="hidden mt-10 border-t border-dashed border-white/20 pt-8">
+                    <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                        <h3 class="text-xl font-bold display-font text-white">Blueprint Pemasaran Digital Produk</h3>
+                        <button id="copyBtn" onclick="copyAIOutput()" class="text-xs bg-black/40 hover:bg-white/20 px-4 py-2.5 rounded-lg border border-white/10 flex items-center gap-2 font-bold text-white shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg> Salin Blueprint</button>
+                    </div>
+                    <div id="aiOutputContent" class="font-mono p-6 rounded-xl text-left overflow-x-auto bg-[var(--card-bg)] text-[var(--text-main)] border border-[var(--border-color)] text-sm leading-relaxed"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-16 px-6 text-center border-t border-white/10 mt-8 bg-black/50 reveal">
+        <h2 class="text-2xl md:text-3xl font-bold display-font mb-6 leading-tight max-w-3xl mx-auto">
+            "Dunia Digital Milik Anda. Mulakan Hari Ini!<br><span class="text-accent italic">Cipta empayar perniagaan maya anda sendiri.</span>"
+        </h2>
+        <div class="mt-12 text-[10px] uppercase tracking-[0.4em] opacity-50 font-bold">Modul Pengajian TVET UJP 10032 — Cikgu Umaira © 2026</div>
+    </footer>
+
+    <script>
+        // Scroll Progress Bar
+        window.onscroll = function() {
+            var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById("myBar").style.width = ((winScroll / height) * 100) + "%";
+        };
+
+        function toggleTheme() { document.body.classList.toggle('light-mode'); }
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.className = "show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        // Drag & Drop
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll('.draggable-bubble').forEach(el => makeDraggable(el, null, true));
+            loadNotes();
+        });
+
+        function makeDraggable(elmnt, handle, isBubble = false) {
+            var pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+            var dragZone = handle || elmnt;
+            dragZone.onmousedown = dragMouseDown;
+            dragZone.ontouchstart = dragMouseDown;
+
+            function dragMouseDown(e) {
+                if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || e.target.isContentEditable) return;
+                e = e || window.event;
+                pos3 = e.clientX || (e.touches ? e.touches[0].clientX : 0);
+                pos4 = e.clientY || (e.touches ? e.touches[0].clientY : 0);
+                document.onmouseup = closeDragElement; document.ontouchend = closeDragElement;
+                document.onmousemove = elementDrag; document.ontouchmove = elementDrag;
+                elmnt.style.transition = 'none';
+                elmnt.style.zIndex = "1000";
+            }
+            function elementDrag(e) {
+                e = e || window.event;
+                if(e.type === 'touchmove') e.preventDefault(); 
+                var clientX = e.clientX || (e.touches ? e.touches[0].clientX : pos3);
+                var clientY = e.clientY || (e.touches ? e.touches[0].clientY : pos4);
+                pos1 = pos3 - clientX; pos2 = pos4 - clientY; pos3 = clientX; pos4 = clientY;
+                elmnt.style.top = (elmnt.offsetTop - pos2) + "px";
+                elmnt.style.left = (elmnt.offsetLeft - pos1) + "px";
+                elmnt.style.right = 'auto'; elmnt.style.bottom = 'auto'; 
+            }
+            function closeDragElement() {
+                document.onmouseup = null; document.onmousemove = null; document.ontouchend = null; document.ontouchmove = null;
+                elmnt.style.zIndex = isBubble ? "90" : "300";
+                if (!isBubble) saveNotes();
+            }
+        }
+
+        // === STICKY NOTES SYSTEM === //
+        let stickyCount = 0;
+        const pastelColors = ['#fef08a', '#fbcfe8', '#bfdbfe', '#bbf7d0', '#f3e8ff', '#ffedd5'];
+        
+        function loadNotes() {
+            const savedNotes = JSON.parse(localStorage.getItem('ujp10032_pemasaran_notes')) || [];
+            savedNotes.forEach(noteData => createNoteElement(noteData));
+            stickyCount = savedNotes.length;
+        }
+
+        function saveNotes() {
+            const notes = document.querySelectorAll('.sticky-note');
+            const notesData = [];
+            notes.forEach(note => {
+                notesData.push({
+                    id: note.dataset.id, 
+                    top: note.style.top, 
+                    left: note.style.left,
+                    transform: note.style.transform, 
+                    backgroundColor: note.style.backgroundColor,
+                    content: note.querySelector('.sticky-note-content').innerHTML,
+                    isFixed: note.style.position === 'fixed'
+                });
+            });
+            localStorage.setItem('ujp10032_pemasaran_notes', JSON.stringify(notesData));
+        }
+
+        function spawnStickyNote() {
+            stickyCount++;
+            const noteData = {
+                id: 'note_' + Date.now(),
+                backgroundColor: pastelColors[Math.floor(Math.random() * pastelColors.length)],
+                transform: `rotate(${(Math.random() * 6) - 3}deg)`,
+                top: (window.scrollY + (window.innerHeight / 3) + (stickyCount * 20 % 100)) + 'px',
+                left: Math.max(50, (window.innerWidth / 2) - 100 + (stickyCount * 20 % 100)) + 'px',
+                content: 'Idea perniagaan kraf tangan... 📝<br><br><span style="font-size:11px; opacity:0.6;">(Nota disandarkan secara kekal di peranti anda)</span>',
+                isFixed: false 
+            };
+            createNoteElement(noteData);
+            saveNotes();
+        }
+
+        function createNoteElement(data) {
+            const note = document.createElement('div');
+            note.className = 'sticky-note';
+            note.dataset.id = data.id;
+            note.style.backgroundColor = data.backgroundColor;
+            note.style.top = data.top; 
+            note.style.left = data.left; 
+            note.style.transform = data.transform;
+            note.style.position = data.isFixed ? 'fixed' : 'absolute';
+            
+            note.innerHTML = `
+                <div class="sticky-note-header" title="Heret di sini">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 opacity-50 pointer-events-none text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path></svg>
+                        <button onclick="togglePinNote(this)" class="text-gray-800 hover:text-black focus:outline-none" title="Pin ke lokasi">
+                            <span class="text-xs" style="opacity: ${data.isFixed ? '0.4' : '1'};">📌</span>
+                        </button>
+                    </div>
+                    <button class="text-gray-600 hover:text-red-500 font-bold focus:outline-none text-base" onclick="deleteNote(this)">✕</button>
+                </div>
+                <div class="sticky-note-content" contenteditable="true" spellcheck="false" style="color:#000;">${data.content}</div>
+            `;
+            
+            document.body.appendChild(note);
+            const contentBox = note.querySelector('.sticky-note-content');
+            contentBox.addEventListener('input', saveNotes);
+            contentBox.addEventListener('blur', saveNotes);
+            makeDraggable(note, note.querySelector('.sticky-note-header'), false);
+        }
+
+        function togglePinNote(btn) {
+            const note = btn.closest('.sticky-note');
+            const pinIcon = btn.querySelector('span');
+            const rect = note.getBoundingClientRect();
+            
+            if (note.style.position === 'absolute') {
+                note.style.position = 'fixed';
+                note.style.top = rect.top + 'px';
+                pinIcon.style.opacity = '0.4';
+            } else {
+                note.style.position = 'absolute';
+                note.style.top = (rect.top + window.scrollY) + 'px';
+                pinIcon.style.opacity = '1';
+            }
+            saveNotes();
+        }
+
+        function deleteNote(btnElement) {
+            btnElement.closest('.sticky-note').remove();
+            saveNotes();
+        }
+
+        // Quiz Logic
+        function handleQuiz(quizId, isCorrect, explanationText, btnElement) {
+            const feedbackDiv = document.getElementById(quizId + '-feedback');
+            const titleSpan = document.getElementById(quizId + '-title');
+            const descSpan = document.getElementById(quizId + '-desc');
+
+            btnElement.parentElement.querySelectorAll('button').forEach(btn => btn.classList.remove('selected', 'text-accent-yellow', 'border-accent-yellow'));
+            btnElement.classList.add('selected', 'text-accent-yellow', 'border-accent-yellow');
+
+            feedbackDiv.classList.remove('hidden');
+            descSpan.innerHTML = explanationText;
+
+            if (isCorrect) {
+                feedbackDiv.className = 'quiz-answer mt-6 p-6 rounded-xl text-sm neumorphic-inset border-l-4 border-green-500';
+                titleSpan.innerHTML = '<span class="text-green-500 font-bold text-base block mb-2">Tepat Sekali! 🎉</span>';
+            } else {
+                feedbackDiv.className = 'quiz-answer mt-6 p-6 rounded-xl text-sm neumorphic-inset border-l-4 border-red-500';
+                titleSpan.innerHTML = '<span class="text-red-500 font-bold text-base block mb-2">Kurang Tepat 💡</span>';
+            }
+        }
+
+        function toggleSimulasi(btn) {
+            const content = btn.nextElementSibling;
+            const icon = btn.querySelector('.icon-arrow');
+            content.classList.toggle('is-open');
+            content.classList.contains('is-open') ? icon.classList.add('rotate-180') : icon.classList.remove('rotate-180');
+        }
+
+        // Chatbot FAQ Logic
+        const chatWidget = document.getElementById('chatWidget');
+        const chatBody = document.getElementById('chatBody');
+        const faqData = {
+            'q1': { 
+                q: "Mana satu pilihan: FB atau IG?", 
+                a: "Kedua-duanya melengkapi! **Facebook** bertindak sebagai Hab Maklumat & Komuniti bagi artikel panjang. **Instagram** pula berfungsi sebagai Galeri Visual Estetika & Reels untuk menarik minat belia." 
+            },
+            'q2': { 
+                q: "Kenapa akaun tidak boleh berhabuk?", 
+                a: "Akaun yang tidak pernah dikemas kini kelihatan seperti **kedai bangkrut atau tutup**. Pelanggan akan sangsi untuk membuat sebarang pembayaran atau pesanan." 
+            },
+            'q3': { 
+                q: "Bagaimana fungsi WhatsApp Business?", 
+                a: "WhatsApp Business membolehkan anda meletakkan **Katalog Produk** berfoto beserta harga, serta **Balasan Automatik** untuk melayan soalan pembeli dengan serta-merta." 
+            },
+            'q4': { 
+                q: "Apa rahsia fotografi produk WOW?", 
+                a: "Gunakan **3 Petua**: 1) Light dari depan (bukan backlight), 2) Hukum Pertiga (Rule of Thirds) untuk fokal seimbang, dan 3) Latar belakang yang bersih & kemas!" 
+            }
+        };
+
+        function toggleChat() { chatWidget.classList.toggle('active'); }
+        function askFaq(id) {
+            appendMessage(faqData[id].q, 'user');
+            document.getElementById('chatOptions').style.display = 'none';
+            setTimeout(() => {
+                appendMessage(faqData[id].a, 'bot');
+                document.getElementById('chatOptions').style.display = 'flex'; 
+            }, 500);
+        }
+        function appendMessage(text, sender) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `chat-msg ${sender === 'user' ? 'user-msg' : 'bot-msg'}`;
+            msgDiv.innerHTML = text;
+            chatBody.appendChild(msgDiv);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        // === DOWNLOAD APP SCRIPT (OFFLINE MODE) === //
+        function downloadApp() {
+            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const downloadLink = document.createElement('a');
+            downloadLink.href = URL.createObjectURL(blob);
+            downloadLink.download = 'Playbook_Pemasaran_Media_Baharu_UJP10032.html';
+            document.body.appendChild(downloadLink); 
+            downloadLink.click(); 
+            document.body.removeChild(downloadLink); 
+            URL.revokeObjectURL(downloadLink.href);
+            
+            showToast('Modul Playbook telah diunduh untuk kegunaan luar talian!');
+        }
+
+        // === GENERATOR STRATEGI PEMASARAN === //
+        function generatePairing() {
+            const topic = document.getElementById('topicInput').value.trim();
+            const platform = document.getElementById('domainSelect').value;
+            if (!topic) return showToast('Sila masukkan nama produk atau perkhidmatan TVET.');
+
+            document.getElementById('aiError').classList.add('hidden');
+            document.getElementById('aiOutput').classList.add('hidden');
+            document.getElementById('aiLoading').classList.remove('hidden');
+            document.getElementById('btnGenerate').disabled = true;
+
+            setTimeout(() => {
+                let cleanHtml = `
+                    <h3>📌 Strategy Blueprint Pemasaran Digital</h3>
+                    <p><strong>Nama Produk / Servis TVET:</strong> ${topic}</p>
+                    <p><strong>Platform Fokus:</strong> ${platform}</p>
+                    
+                    <div style="border-left: 3px solid var(--accent-orange); padding-left: 1rem; margin: 1.5rem 0;">
+                        <p><strong>Konsep Corong Pemasaran:</strong> Penarikan Visual Peringkat Awal → Pendidikan Nilai Kraf → Penutupan Jualan WhatsApp</p>
+                    </div>
+
+                    <h3>📸 Panduan Penggambaran Produk (Photo booth Kelas)</h3>
+                    <ul>
+                        <li><strong>Sudut Cahaya:</strong> Halakan lampu studio/cahaya tingkap dari sudut 45 darjah ke hadapan produk <em>"${topic}"</em>. Elakkan sinaran berdepan kamera untuk mengelak bayang kelam.</li>
+                        <li><strong>Grid Rule of Thirds:</strong> Letakkan bahagian paling terperinci (cth: tekstur anyaman/kemasan) pada titik grid kanan atas.</li>
+                        <li><strong>Prop Latar Belakang:</strong> Gunakan latar belakang putih/kayu bersih tanpa barang selerak.</li>
+                    </ul>
+
+                    <h3>✍️ Cadangan Draf Kapsyen Pemasaran</h3>
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <p><strong>[HOOK]:</strong> Adakah anda mencari hasil <em>"${topic}"</em> yang kemas, tahan lama dan buatan tangan asli?</p>
+                        <p><strong>[STORY]:</strong> Setiap unit <em>"${topic}"</em> dihasil secara teliti di bengkel latihan TVET kami dengan fokus tinggi kepada ketahanan dan kualiti estetika.</p>
+                        <p><strong>[CTA]:</strong> Tekan pautan di bio sekarang untuk tempahan custom atau melihat senarai katalog terus di WhatsApp kami! 👇</p>
+                    </div>
+
+                    <h3>📲 Tetapan WhatsApp Business</h3>
+                    <ul>
+                        <li><strong>Nama Katalog:</strong> Produk Premium ${topic}</li>
+                        <li><strong>Mesej Aluan Automatik:</strong> "Salam! Terima kasih kerana berminat dengan ${topic}. Sila lihat Katalog Produk kami atau nyatakan variasi yang anda inginkan."</li>
+                    </ul>
+                `;
+                document.getElementById('aiOutputContent').innerHTML = cleanHtml;
+                document.getElementById('aiLoading').classList.add('hidden');
+                document.getElementById('aiOutput').classList.remove('hidden');
+                document.getElementById('btnGenerate').disabled = false;
+            }, 1200);
+        }
+
+        function copyAIOutput() {
+            const content = document.getElementById('aiOutputContent').innerText;
+            if (!content.trim()) return;
+            const temp = document.createElement('textarea'); temp.value = content; document.body.appendChild(temp); temp.select(); document.execCommand('copy'); document.body.removeChild(temp);
+            const btn = document.getElementById('copyBtn'); const ori = btn.innerHTML;
+            btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg><span>Blueprint Disalin!</span>`;
+            setTimeout(() => { btn.innerHTML = ori; }, 2500);
+        }
+        
+        const observerOptions = { threshold: 0.15 };
+        const observer = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('active'); }}); }, observerOptions);
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
